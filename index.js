@@ -144,11 +144,12 @@ async function loadRecords(){
 
     const q = query(
 
-        collection(db,"moneyRecords"),
+    collection(db,"moneyRecords"),
 
-        orderBy("date","desc")
+    orderBy("date","desc"),
+    orderBy("createdAt","desc")
 
-    );
+);
 
 
 
