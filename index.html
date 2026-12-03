@@ -7,7 +7,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>yy-Pocket</title>
+    <title>영은이의 지갑</title>
 
     <link rel="stylesheet" href="style.css">
 
@@ -18,121 +18,186 @@
 
     <div class="container">
 
+        <!-- ===== 관리자 로그인 ===== -->
+        <section id="loginView" class="login-box" hidden>
 
-        <header>
+            <h2>관리자 로그인</h2>
 
-            <h1>🐹 영은이의 비밀노트</h1>
+            <form id="loginForm">
 
-        </header>
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="이메일"
+                    autocomplete="username"
+                    required
+                >
 
+                <input
+                    type="password"
+                    id="loginPw"
+                    placeholder="비밀번호"
+                    autocomplete="current-password"
+                    required
+                >
 
-
-        <section class="summary">
-
-
-            <div class="month-control">
-
-                <button id="prevMonth">
-                    ◀
+                <button type="submit" id="loginBtn">
+                    로그인
                 </button>
 
+            </form>
 
-                <h2 id="currentMonth">
-                    2026년 7월
-                </h2>
+            <button type="button" id="googleBtn">
+                Google로 로그인
+            </button>
 
-
-                <button id="nextMonth">
-                    ▶
-                </button>
-
-            </div>
-
-
-
-            <div class="summary-row">
-
-                <span>용돈</span>
-
-                <span id="income">
-                    0원
-                </span>
-
-            </div>
-
-
-
-            <div class="summary-row">
-
-                <span>지출</span>
-
-                <span id="expense">
-                    0원
-                </span>
-
-            </div>
-
-
-
-            <hr>
-
-
-
-            <div class="summary-row total">
-
-                <span>잔액</span>
-
-                <span id="balance">
-                    0원
-                </span>
-
-            </div>
-
+            <p id="loginMsg" class="login-msg" role="alert"></p>
 
         </section>
 
 
+        <div id="appView" hidden>
+
+        <nav class="tabs" role="tablist">
+
+            <button class="tab-btn active" data-tab="money" role="tab" aria-selected="true">
+                💰 지갑
+            </button>
+
+            <button class="tab-btn" data-tab="todo" role="tab" aria-selected="false">
+                ✅ 할일
+            </button>
+
+        </nav>
 
 
-        <button id="addBtn">
 
-            + 내역 추가
+        <!-- ===== 탭 1 : 지갑 ===== -->
+        <div id="tab-money" class="tab-panel active">
 
-        </button>
+            <section class="wallet">
 
+                <p class="wallet-label">지갑 속 현금</p>
 
+                <p class="wallet-amount" id="balance">0원</p>
 
-
-        <section class="records">
-
-
-            <h2>
-                내역
-            </h2>
+            </section>
 
 
-            <ul id="recordList">
+            <form id="moneyForm" class="money-form">
 
-                <li class="empty">
+                <div class="type-toggle">
 
-                    아직 등록된 내역이 없습니다.
+                    <label>
+                        <input type="radio" name="type" value="expense" checked>
+                        <span>쓴 돈</span>
+                    </label>
 
-                </li>
+                    <label>
+                        <input type="radio" name="type" value="income">
+                        <span>받은 돈</span>
+                    </label>
 
-            </ul>
+                </div>
+
+                <div class="money-inputs">
+
+                    <input
+                        type="number"
+                        id="amount"
+                        placeholder="금액"
+                        min="1"
+                        inputmode="numeric"
+                        required
+                    >
+
+                    <input
+                        type="text"
+                        id="memo"
+                        placeholder="메모 (선택)"
+                        maxlength="30"
+                        autocomplete="off"
+                    >
+
+                </div>
+
+                <button type="submit" id="saveBtn">
+                    저장
+                </button>
+
+            </form>
 
 
-        </section>
+            <section class="records">
+
+                <h2>최근 내역</h2>
+
+                <ul id="recordList">
+
+                    <li class="empty">불러오는 중...</li>
+
+                </ul>
+
+            </section>
+
+        </div>
 
 
+
+        <!-- ===== 탭 2 : 할일 ===== -->
+        <div id="tab-todo" class="tab-panel">
+
+            <section class="todo-box">
+
+                <form id="todoForm" class="todo-form">
+
+                    <input
+                        type="text"
+                        id="todoInput"
+                        placeholder="할일을 입력하세요"
+                        maxlength="100"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button type="submit" id="todoAddBtn">
+                        추가
+                    </button>
+
+                </form>
+
+                <div class="todo-head">
+
+                    <h2 id="todoCount">할일</h2>
+
+                    <button type="button" id="clearDoneBtn">
+                        완료 항목 지우기
+                    </button>
+
+                </div>
+
+                <ul id="todoList">
+
+                    <li class="empty">불러오는 중...</li>
+
+                </ul>
+
+            </section>
+
+        </div>
+
+            <button type="button" id="logoutBtn">
+                로그아웃
+            </button>
+
+        </div>
 
     </div>
 
 
-
-
     <script type="module" src="index.js"></script>
 
+    <script type="module" src="todo.js"></script>
 
 </body>
 
