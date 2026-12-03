@@ -7,6 +7,7 @@ import {
     getDocs,
     addDoc,
     deleteDoc,
+    writeBatch,
     doc
 }
 from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
@@ -37,6 +38,76 @@ function today(){
 }
 
 
+// 지난 날짜의 내역을 지우고, 잔액만 "이월" 한 줄로 남겨요.
+// (서버 없이 앱 안에서 처리해서, 자정 이후 처음 열 때 실행돼요)
+async function foldOldRecords(){
+
+    const t = today();
+
+    const old = records.filter(r=>
+        r.id !== "carry" && r.date && r.date < t
+    );
+
+    if(old.length === 0) return;
+
+    const targets = old.slice(0, 450);
+
+    const carry = records.find(r=>r.id === "carry");
+
+    const fold = carry ? [...targets, carry] : targets;
+
+    const net = fold.reduce((sum,r)=>
+        r.type === "income"
+        ? sum + r.amount
+        : sum - r.amount
+    ,0);
+
+    const batch = writeBatch(db);
+
+    targets.forEach(r=>{
+        batch.delete(doc(db,"moneyRecords",r.id));
+    });
+
+    const carryRef = doc(db,"moneyRecords","carry");
+
+    let newCarry = null;
+
+    if(net === 0){
+
+        if(carry) batch.delete(carryRef);
+
+    }
+
+    else{
+
+        newCarry = {
+            date: t,
+            type: net > 0 ? "income" : "expense",
+            amount: Math.abs(net),
+            memo: "어제까지 이월",
+            carry: true,
+            createdAt: 0
+        };
+
+        batch.set(carryRef, newCarry);
+
+    }
+
+    await batch.commit();
+
+    records = records.filter(r=>
+        !targets.includes(r) && r.id !== "carry"
+    );
+
+    if(newCarry){
+
+        records.push({ id:"carry", ...newCarry });
+
+    }
+
+}
+
+
 async function loadRecords(){
 
     try{
@@ -48,9 +119,21 @@ async function loadRecords(){
             ...d.data()
         }));
 
+        try{
+
+            await foldOldRecords();
+
+        }
+
+        catch(error){
+
+            console.error("이월 정리 실패", error);
+
+        }
+
         // 최신순 (같은 날이면 나중에 쓴 것이 위로)
         records.sort((a,b)=>
-            b.date.localeCompare(a.date)
+            (b.date||"").localeCompare(a.date||"")
             || (b.createdAt||0) - (a.createdAt||0)
         );
 
@@ -87,7 +170,7 @@ function render(){
     if(records.length === 0){
 
         recordList.innerHTML =
-        `<li class="empty">아직 내역이 없어요. 위에서 금액을 입력해 보세요.</li>`;
+        `<li class="empty">아직 내역이 없어요.</li>`;
 
         return;
 
@@ -198,7 +281,7 @@ form.addEventListener("submit", async(e)=>{
         records.unshift({ id: added.id, ...data });
 
         records.sort((a,b)=>
-            b.date.localeCompare(a.date)
+            (b.date||"").localeCompare(a.date||"")
             || (b.createdAt||0) - (a.createdAt||0)
         );
 
@@ -221,4 +304,26 @@ form.addEventListener("submit", async(e)=>{
 });
 
 
-adminReady.then(loadRecords);
+adminReady.then(()=>{
+
+    loadRecords();
+
+    // 화면을 켜 둔 채 자정이 지났다면, 다시 볼 때 새로 정리해요
+    let lastDay = today();
+
+    document.addEventListener("visibilitychange",()=>{
+
+        if(
+            document.visibilityState === "visible"
+            && today() !== lastDay
+        ){
+
+            lastDay = today();
+
+            loadRecords();
+
+        }
+
+    });
+
+});

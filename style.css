@@ -5,9 +5,9 @@
 }
 
 body{
-    background:#FFF6FA;
+    background:#F2F7FB;
     font-family:"맑은 고딕",sans-serif;
-    color:#444;
+    color:#3A4A5C;
 }
 
 .container{
@@ -23,7 +23,7 @@ header{
 
 header h1{
     font-size:32px;
-    color:#E573A7;
+    color:#3F72AF;
     font-weight:bold;
 }
 
@@ -36,7 +36,7 @@ header h1{
 
 .records h2{
     margin-bottom:20px;
-    color:#D85A91;
+    color:#2F5F8F;
 }
 
 #recordList{
@@ -48,7 +48,7 @@ header h1{
     justify-content:space-between;
     align-items:center;
     padding:16px 5px;
-    border-bottom:1px solid #F6DCE6;
+    border-bottom:1px solid #DCE8F3;
 }
 
 #recordList li:last-child{
@@ -75,7 +75,7 @@ header h1{
 .record-category{
     font-size:16px;
     font-weight:bold;
-    color:#555;
+    color:#4A5A6C;
 }
 
 .record-right{
@@ -95,13 +95,13 @@ header h1{
 }
 
 .expense-money{
-    color:#EC407A;
+    color:#D2605A;
 }
 
 .delete-btn{
     border:none;
-    background:#FFE4EE;
-    color:#C84D84;
+    background:#E1EDF8;
+    color:#2F5F8F;
     padding:6px 12px;
     border-radius:8px;
     cursor:pointer;
@@ -110,7 +110,7 @@ header h1{
 }
 
 .delete-btn:hover{
-    background:#FFD1E2;
+    background:#CFE2F3;
 }
 
 
@@ -126,7 +126,7 @@ header h1{
 .tabs{
     display:flex;
     gap:8px;
-    background:#FFE4EE;
+    background:#E1EDF8;
     padding:6px;
     border-radius:16px;
     margin-bottom:20px;
@@ -138,7 +138,7 @@ header h1{
     border:none;
     border-radius:12px;
     background:transparent;
-    color:#C84D84;
+    color:#2F5F8F;
     font-size:16px;
     font-weight:bold;
     cursor:pointer;
@@ -152,14 +152,14 @@ header h1{
 
 .tab-btn.active{
     background:#FFFFFF;
-    color:#E573A7;
+    color:#3F72AF;
     box-shadow:0 2px 8px rgba(0,0,0,.08);
 }
 
 .tab-btn:focus-visible,
 .todo-form button:focus-visible,
 #clearDoneBtn:focus-visible{
-    outline:3px solid rgba(244,143,177,.5);
+    outline:3px solid rgba(63,114,175,.5);
     outline-offset:2px;
 }
 
@@ -195,24 +195,24 @@ header h1{
     min-width:0;
     padding:13px;
     font-size:16px;
-    border:1px solid #F4C9DA;
+    border:1px solid #C5D8EA;
     border-radius:10px;
     outline:none;
-    background:#FFFDFE;
+    background:#FBFDFF;
     font-family:inherit;
     transition:.2s;
 }
 
 .todo-form input:focus{
-    border-color:#F48FB1;
-    box-shadow:0 0 0 3px rgba(244,143,177,.18);
+    border-color:#3F72AF;
+    box-shadow:0 0 0 3px rgba(63,114,175,.18);
 }
 
 .todo-form button{
     padding:0 20px;
     border:none;
     border-radius:10px;
-    background:#F48FB1;
+    background:#3F72AF;
     color:#fff;
     font-size:16px;
     font-weight:bold;
@@ -222,7 +222,7 @@ header h1{
 }
 
 .todo-form button:hover{
-    background:#EC6F9A;
+    background:#2F5F8F;
 }
 
 .todo-head{
@@ -234,14 +234,14 @@ header h1{
 
 .todo-head h2{
     font-size:18px;
-    color:#D85A91;
+    color:#2F5F8F;
 }
 
 #clearDoneBtn{
     display:none;
     border:none;
-    background:#FFE4EE;
-    color:#C84D84;
+    background:#E1EDF8;
+    color:#2F5F8F;
     padding:6px 12px;
     border-radius:8px;
     cursor:pointer;
@@ -251,7 +251,7 @@ header h1{
 }
 
 #clearDoneBtn:hover{
-    background:#FFD1E2;
+    background:#CFE2F3;
 }
 
 #todoList{
@@ -264,7 +264,7 @@ header h1{
     align-items:center;
     gap:12px;
     padding:14px 5px;
-    border-bottom:1px solid #F6DCE6;
+    border-bottom:1px solid #DCE8F3;
 }
 
 #todoList li:last-child{
@@ -286,13 +286,13 @@ header h1{
     width:20px;
     height:20px;
     flex-shrink:0;
-    accent-color:#F48FB1;
+    accent-color:#3F72AF;
     cursor:pointer;
 }
 
 .todo-item.done span{
     text-decoration:line-through;
-    color:#B5A0AA;
+    color:#7A8CA0;
 }
 
 
@@ -319,7 +319,7 @@ header h1{
 .wallet-amount{
     font-size:40px;
     font-weight:bold;
-    color:#E573A7;
+    color:#3F72AF;
     letter-spacing:-0.5px;
 }
 
@@ -356,19 +356,19 @@ header h1{
     text-align:center;
     padding:11px;
     border-radius:10px;
-    background:#FFF0F5;
-    color:#C84D84;
+    background:#EDF4FA;
+    color:#2F5F8F;
     font-weight:bold;
     transition:.2s;
 }
 
 .type-toggle input:checked + span{
-    background:#F48FB1;
+    background:#3F72AF;
     color:#fff;
 }
 
 .type-toggle input:focus-visible + span{
-    outline:3px solid rgba(244,143,177,.5);
+    outline:3px solid rgba(63,114,175,.5);
     outline-offset:2px;
 }
 
@@ -382,17 +382,17 @@ header h1{
     min-width:0;
     padding:13px;
     font-size:16px;
-    border:1px solid #F4C9DA;
+    border:1px solid #C5D8EA;
     border-radius:10px;
     outline:none;
-    background:#FFFDFE;
+    background:#FBFDFF;
     font-family:inherit;
     transition:.2s;
 }
 
 .money-inputs input:focus{
-    border-color:#F48FB1;
-    box-shadow:0 0 0 3px rgba(244,143,177,.18);
+    border-color:#3F72AF;
+    box-shadow:0 0 0 3px rgba(63,114,175,.18);
 }
 
 #amount{
@@ -410,7 +410,7 @@ header h1{
     font-weight:bold;
     border:none;
     border-radius:12px;
-    background:#F48FB1;
+    background:#3F72AF;
     color:#fff;
     cursor:pointer;
     font-family:inherit;
@@ -418,7 +418,7 @@ header h1{
 }
 
 #saveBtn:hover{
-    background:#EC6F9A;
+    background:#2F5F8F;
 }
 
 @media (max-width:600px){
@@ -465,7 +465,7 @@ header h1{
 
 .login-box h2{
     text-align:center;
-    color:#D85A91;
+    color:#2F5F8F;
     margin-bottom:18px;
 }
 
@@ -475,16 +475,16 @@ header h1{
     padding:13px;
     margin-bottom:10px;
     font-size:16px;
-    border:1px solid #F4C9DA;
+    border:1px solid #C5D8EA;
     border-radius:10px;
     outline:none;
-    background:#FFFDFE;
+    background:#FBFDFF;
     font-family:inherit;
 }
 
 .login-box input:focus{
-    border-color:#F48FB1;
-    box-shadow:0 0 0 3px rgba(244,143,177,.18);
+    border-color:#3F72AF;
+    box-shadow:0 0 0 3px rgba(63,114,175,.18);
 }
 
 #loginBtn,
@@ -501,18 +501,18 @@ header h1{
 }
 
 #loginBtn{
-    background:#F48FB1;
+    background:#3F72AF;
     color:#fff;
 }
 
 #loginBtn:hover{
-    background:#EC6F9A;
+    background:#2F5F8F;
 }
 
 #googleBtn{
     margin-top:10px;
     background:#F5F5F5;
-    color:#555;
+    color:#4A5A6C;
 }
 
 #googleBtn:hover{
@@ -532,7 +532,7 @@ header h1{
     margin:24px auto 0;
     border:none;
     background:none;
-    color:#B5A0AA;
+    color:#7A8CA0;
     font-size:13px;
     text-decoration:underline;
     cursor:pointer;
