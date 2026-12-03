@@ -69,6 +69,68 @@ showTab(
 
 
 /* ===========================
+   좌우로 쓸어서 탭 바꾸기 (스마트폰)
+=========================== */
+
+const tabOrder = ["money", "todo"];
+
+let startX = 0;
+let startY = 0;
+let tracking = false;
+
+document.addEventListener("touchstart",(e)=>{
+
+    const t = e.touches[0];
+
+    // 입력칸을 만지거나 화면 가장자리(뒤로가기 제스처)에서 시작하면 무시
+    tracking =
+    e.touches.length === 1
+    && !e.target.closest("input, select, textarea")
+    && t.clientX > 24
+    && t.clientX < window.innerWidth - 24;
+
+    startX = t.clientX;
+    startY = t.clientY;
+
+},{ passive:true });
+
+document.addEventListener("touchend",(e)=>{
+
+    if(!tracking) return;
+
+    tracking = false;
+
+    // 로그인 화면에서는 동작하지 않아요
+    if(document.getElementById("appView").hidden) return;
+
+    const t = e.changedTouches[0];
+
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+
+    // 옆으로 충분히 길게, 위아래보다 훨씬 많이 움직였을 때만
+    if(Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+
+    const current = document
+    .querySelector(".tab-btn.active")
+    .dataset.tab;
+
+    const index = tabOrder.indexOf(current);
+
+    // 왼쪽으로 쓸면 다음 탭, 오른쪽으로 쓸면 이전 탭
+    const next = dx < 0 ? index + 1 : index - 1;
+
+    if(next < 0 || next >= tabOrder.length) return;
+
+    showTab(tabOrder[next]);
+
+    window.scrollTo(0, 0);
+
+},{ passive:true });
+
+
+
+/* ===========================
    할일
 =========================== */
 

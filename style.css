@@ -538,3 +538,18 @@ header h1{
     cursor:pointer;
     font-family:inherit;
 }
+
+
+
+/* ===========================
+   화면 전체에서 쓸어넘기기
+=========================== */
+
+html{
+    min-height:100%;
+}
+
+body{
+    min-height:100vh;
+    min-height:100dvh;
+}
