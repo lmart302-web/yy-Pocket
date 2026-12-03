@@ -5,7 +5,8 @@ import { app } from "./firebase.js";
 import {
     getFirestore,
     collection,
-    addDoc
+    addDoc,
+    serverTimestamp
 }
 from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
@@ -104,26 +105,28 @@ document
 
         await addDoc(
 
-            collection(
-                db,
-                "moneyRecords"
-            ),
+    collection(
+        db,
+        "moneyRecords"
+    ),
 
-            {
+    {
 
-                date:date.value,
+        date: date.value,
 
-                type,
+        type,
 
-                category:category.value,
+        category: category.value,
 
-                amount,
+        amount,
 
-                memo
+        memo,
 
-            }
+        createdAt: serverTimestamp()
 
-        );
+    }
+
+);
 
         alert("저장되었습니다.");
 

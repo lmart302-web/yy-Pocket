@@ -48,11 +48,214 @@ async function loadRecords(){
             ...d.data()
         }));
 
+<<<<<<< HEAD
         // 최신순 (같은 날이면 나중에 쓴 것이 위로)
         records.sort((a,b)=>
             b.date.localeCompare(a.date)
             || (b.createdAt||0) - (a.createdAt||0)
         );
+=======
+    let totalIncome = 0;
+
+    let totalExpense = 0;
+
+
+
+    const q = query(
+
+    collection(db,"moneyRecords"),
+
+    orderBy("date","desc"),
+    orderBy("createdAt","desc")
+
+);
+
+
+
+    const snapshot =
+    await getDocs(q);
+
+
+
+    let count = 0;
+
+
+
+    snapshot.forEach(item=>{
+
+
+        const data =
+        item.data();
+
+
+
+        const recordDate =
+        new Date(data.date);
+
+
+
+        if(
+
+            recordDate.getFullYear()
+            !== currentDate.getFullYear()
+
+            ||
+
+            recordDate.getMonth()
+            !== currentDate.getMonth()
+
+        ){
+
+            return;
+
+        }
+
+
+
+        count++;
+
+
+
+        if(data.type==="income"){
+
+            totalIncome += data.amount;
+
+        }else{
+
+            totalExpense += data.amount;
+
+        }
+
+
+
+
+        const li =
+        document.createElement("li");
+
+
+        const id =
+        item.id;
+
+
+
+        const sign =
+        data.type==="income"
+        ? "+"
+        : "-";
+
+
+
+        li.innerHTML = `
+
+
+        <div class="record-info">
+
+
+            <span class="record-date">
+
+                ${data.date}
+
+            </span>
+
+
+
+            <span class="record-category">
+
+                ${data.category}
+
+                ${data.memo 
+                ? " · "+data.memo 
+                : ""}
+
+            </span>
+
+
+        </div>
+
+
+
+        <div class="record-right">
+
+
+            <span class="record-money 
+            ${data.type==="income"
+            ?"income-money"
+            :"expense-money"}">
+
+
+                ${sign}${data.amount.toLocaleString()}원
+
+
+            </span>
+
+
+
+            <button class="delete-btn">
+
+                삭제
+
+            </button>
+
+
+
+        </div>
+
+
+        `;
+
+
+
+        recordList.appendChild(li);
+
+
+
+
+        const deleteBtn =
+        li.querySelector(".delete-btn");
+
+
+
+        deleteBtn.addEventListener("click",async()=>{
+
+
+            if(confirm("삭제할까요?")){
+
+
+                await deleteDoc(
+
+                    doc(
+                        db,
+                        "moneyRecords",
+                        id
+                    )
+
+                );
+
+
+                loadRecords();
+
+
+            }
+
+
+        });
+
+
+
+    });
+
+
+
+
+    if(count===0){
+
+
+        recordList.innerHTML =
+
+        `<li class="empty">
+            해당 월의 내역이 없습니다.
+        </li>`;
+>>>>>>> 1350d61d0df49dca6387212bc3db2947373a15e2
 
         render();
 
