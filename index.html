@@ -84,59 +84,49 @@
             </section>
 
 
-            <form id="moneyForm" class="money-form">
+            <section class="bills">
 
-                <div class="type-toggle">
-
-                    <label>
-                        <input type="radio" name="type" value="expense" checked>
-                        <span>쓴 돈</span>
-                    </label>
-
-                    <label>
-                        <input type="radio" name="type" value="income">
-                        <span>받은 돈</span>
-                    </label>
-
+                <div class="bill-row" data-bill="50000">
+                    <span class="bill-name">5만원</span>
+                    <div class="bill-ctrl">
+                        <button type="button" class="step" data-step="-1" aria-label="5만원 한 장 빼기">−</button>
+                        <input type="number" class="bill-count" min="0" inputmode="numeric" value="0" aria-label="5만원 장수">
+                        <button type="button" class="step" data-step="1" aria-label="5만원 한 장 더하기">+</button>
+                    </div>
+                    <span class="bill-sum">0원</span>
                 </div>
 
-                <div class="money-inputs">
-
-                    <input
-                        type="number"
-                        id="amount"
-                        placeholder="금액"
-                        min="1"
-                        inputmode="numeric"
-                        required
-                    >
-
-                    <input
-                        type="text"
-                        id="memo"
-                        placeholder="메모 (선택)"
-                        maxlength="30"
-                        autocomplete="off"
-                    >
-
+                <div class="bill-row" data-bill="10000">
+                    <span class="bill-name">1만원</span>
+                    <div class="bill-ctrl">
+                        <button type="button" class="step" data-step="-1" aria-label="1만원 한 장 빼기">−</button>
+                        <input type="number" class="bill-count" min="0" inputmode="numeric" value="0" aria-label="1만원 장수">
+                        <button type="button" class="step" data-step="1" aria-label="1만원 한 장 더하기">+</button>
+                    </div>
+                    <span class="bill-sum">0원</span>
                 </div>
 
-                <button type="submit" id="saveBtn">
-                    저장
-                </button>
+                <div class="bill-row" data-bill="5000">
+                    <span class="bill-name">5천원</span>
+                    <div class="bill-ctrl">
+                        <button type="button" class="step" data-step="-1" aria-label="5천원 한 장 빼기">−</button>
+                        <input type="number" class="bill-count" min="0" inputmode="numeric" value="0" aria-label="5천원 장수">
+                        <button type="button" class="step" data-step="1" aria-label="5천원 한 장 더하기">+</button>
+                    </div>
+                    <span class="bill-sum">0원</span>
+                </div>
 
-            </form>
+                <div class="bill-row" data-bill="1000">
+                    <span class="bill-name">1천원</span>
+                    <div class="bill-ctrl">
+                        <button type="button" class="step" data-step="-1" aria-label="1천원 한 장 빼기">−</button>
+                        <input type="number" class="bill-count" min="0" inputmode="numeric" value="0" aria-label="1천원 장수">
+                        <button type="button" class="step" data-step="1" aria-label="1천원 한 장 더하기">+</button>
+                    </div>
+                    <span class="bill-sum">0원</span>
+                </div>
 
-
-            <section class="records">
-
-                <h2>최근 내역</h2>
-
-                <ul id="recordList">
-
-                    <li class="empty">불러오는 중...</li>
-
-                </ul>
+                <p class="bill-msg" id="billMsg"></p>
 
             </section>
 

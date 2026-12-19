@@ -3,293 +3,167 @@ import { adminReady } from "./auth.js";
 
 import {
     getFirestore,
-    collection,
-    getDocs,
-    addDoc,
-    deleteDoc,
-    writeBatch,
-    doc
+    doc,
+    getDoc,
+    setDoc
 }
 from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
 const db = getFirestore(app);
-const ref = collection(db, "moneyRecords");
+
+// 기존 moneyRecords 컬렉션 안에 문서 1개("cash")로 저장해요.
+// (Firestore 규칙을 새로 바꿀 필요가 없어요)
+const cashRef = doc(db, "moneyRecords", "cash");
+
+const BILLS = [50000, 10000, 5000, 1000];
 
 const balanceEl = document.getElementById("balance");
-const recordList = document.getElementById("recordList");
-const form = document.getElementById("moneyForm");
-const amountInput = document.getElementById("amount");
-const memoInput = document.getElementById("memo");
+const billMsg = document.getElementById("billMsg");
+const rows = document.querySelectorAll(".bill-row");
 
-const SHOW_COUNT = 30;
-
-let records = [];
+let counts = { 50000:0, 10000:0, 5000:0, 1000:0 };
 
 
-function today(){
+function won(n){
 
-    const d = new Date();
-
-    const m = String(d.getMonth()+1).padStart(2,"0");
-    const day = String(d.getDate()).padStart(2,"0");
-
-    return `${d.getFullYear()}-${m}-${day}`;
+    return n.toLocaleString() + "원";
 
 }
 
+function clean(v){
 
-// 지난 날짜의 내역을 지우고, 잔액만 "이월" 한 줄로 남겨요.
-// (서버 없이 앱 안에서 처리해서, 자정 이후 처음 열 때 실행돼요)
-async function foldOldRecords(){
+    const n = Math.floor(Number(v));
 
-    const t = today();
+    return Number.isFinite(n) && n > 0 ? n : 0;
 
-    const old = records.filter(r=>
-        r.id !== "carry" && r.date && r.date < t
-    );
+}
 
-    if(old.length === 0) return;
+function render(){
 
-    const targets = old.slice(0, 450);
+    let total = 0;
 
-    const carry = records.find(r=>r.id === "carry");
+    rows.forEach(row=>{
 
-    const fold = carry ? [...targets, carry] : targets;
+        const bill = Number(row.dataset.bill);
+        const n = counts[bill];
 
-    const net = fold.reduce((sum,r)=>
-        r.type === "income"
-        ? sum + r.amount
-        : sum - r.amount
-    ,0);
+        total += bill * n;
 
-    const batch = writeBatch(db);
+        const input = row.querySelector(".bill-count");
 
-    targets.forEach(r=>{
-        batch.delete(doc(db,"moneyRecords",r.id));
+        // 입력 중인 칸은 덮어쓰지 않아요
+        if(document.activeElement !== input){
+
+            input.value = n;
+
+        }
+
+        row.querySelector(".bill-sum").textContent = won(bill * n);
+
     });
 
-    const carryRef = doc(db,"moneyRecords","carry");
-
-    let newCarry = null;
-
-    if(net === 0){
-
-        if(carry) batch.delete(carryRef);
-
-    }
-
-    else{
-
-        newCarry = {
-            date: t,
-            type: net > 0 ? "income" : "expense",
-            amount: Math.abs(net),
-            memo: "어제까지 이월",
-            carry: true,
-            createdAt: 0
-        };
-
-        batch.set(carryRef, newCarry);
-
-    }
-
-    await batch.commit();
-
-    records = records.filter(r=>
-        !targets.includes(r) && r.id !== "carry"
-    );
-
-    if(newCarry){
-
-        records.push({ id:"carry", ...newCarry });
-
-    }
+    balanceEl.textContent = won(total);
 
 }
 
+let saveTimer = null;
 
-async function loadRecords(){
+function save(){
 
-    try{
+    clearTimeout(saveTimer);
 
-        const snapshot = await getDocs(ref);
-
-        records = snapshot.docs.map(d=>({
-            id: d.id,
-            ...d.data()
-        }));
+    saveTimer = setTimeout(async()=>{
 
         try{
 
-            await foldOldRecords();
+            await setDoc(cashRef, {
+                b50000: counts[50000],
+                b10000: counts[10000],
+                b5000: counts[5000],
+                b1000: counts[1000],
+                updatedAt: Date.now()
+            });
+
+            billMsg.textContent = "";
 
         }
 
         catch(error){
 
-            console.error("이월 정리 실패", error);
+            console.error(error);
+
+            billMsg.textContent =
+            "저장 실패 (" + (error.code || error.message) + ")";
 
         }
 
-        // 최신순 (같은 날이면 나중에 쓴 것이 위로)
-        records.sort((a,b)=>
-            (b.date||"").localeCompare(a.date||"")
-            || (b.createdAt||0) - (a.createdAt||0)
-        );
+    }, 400);
 
-        render();
+}
 
-    }
+function setCount(bill, value){
 
-    catch(error){
+    counts[bill] = clean(value);
 
-        console.error(error);
-
-        recordList.innerHTML =
-        `<li class="empty">불러오지 못했어요 (${error.code || error.message})</li>`;
-
-    }
+    render();
+    save();
 
 }
 
 
-function render(){
+rows.forEach(row=>{
 
-    // 잔액 = 지금까지 받은 돈 - 쓴 돈
-    const balance = records.reduce((sum,r)=>
-        r.type === "income"
-        ? sum + r.amount
-        : sum - r.amount
-    ,0);
+    const bill = Number(row.dataset.bill);
+    const input = row.querySelector(".bill-count");
 
-    balanceEl.textContent = balance.toLocaleString() + "원";
-    balanceEl.classList.toggle("minus", balance < 0);
+    row.querySelectorAll(".step").forEach(btn=>{
 
-    recordList.innerHTML = "";
+        btn.addEventListener("click",()=>{
 
-    if(records.length === 0){
-
-        recordList.innerHTML =
-        `<li class="empty">아직 내역이 없어요.</li>`;
-
-        return;
-
-    }
-
-    records.slice(0, SHOW_COUNT).forEach(r=>{
-
-        const isIncome = r.type === "income";
-
-        const li = document.createElement("li");
-
-        const info = document.createElement("div");
-        info.className = "record-info";
-
-        const dateEl = document.createElement("span");
-        dateEl.className = "record-date";
-        dateEl.textContent = r.date;
-
-        const title = document.createElement("span");
-        title.className = "record-category";
-        // 예전에 저장한 카테고리가 있으면 같이 보여줘요
-        title.textContent =
-        [r.category, r.memo].filter(Boolean).join(" · ")
-        || (isIncome ? "받은 돈" : "쓴 돈");
-
-        info.append(dateEl, title);
-
-        const right = document.createElement("div");
-        right.className = "record-right";
-
-        const money = document.createElement("span");
-        money.className =
-        "record-money " + (isIncome ? "income-money" : "expense-money");
-        money.textContent =
-        (isIncome ? "+" : "-") + r.amount.toLocaleString() + "원";
-
-        const del = document.createElement("button");
-        del.className = "delete-btn";
-        del.textContent = "삭제";
-
-        del.addEventListener("click", async()=>{
-
-            if(!confirm("삭제할까요?")) return;
-
-            try{
-
-                await deleteDoc(doc(db,"moneyRecords",r.id));
-
-                records = records.filter(x=>x.id !== r.id);
-
-                render();
-
-            }
-
-            catch(error){
-
-                console.error(error);
-
-                alert("삭제 실패");
-
-            }
+            setCount(bill, counts[bill] + Number(btn.dataset.step));
 
         });
 
-        right.append(money, del);
+    });
 
-        li.append(info, right);
+    input.addEventListener("input",()=>{
 
-        recordList.appendChild(li);
+        counts[bill] = clean(input.value);
+
+        render();
+        save();
 
     });
 
-    if(records.length > SHOW_COUNT){
+    input.addEventListener("blur",()=>{
 
-        const more = document.createElement("li");
-        more.className = "empty";
-        more.textContent = `최근 ${SHOW_COUNT}개만 보여요`;
-        recordList.appendChild(more);
+        input.value = counts[bill];
 
-    }
+    });
 
-}
+});
 
 
-form.addEventListener("submit", async(e)=>{
-
-    e.preventDefault();
-
-    const type =
-    form.querySelector("input[name='type']:checked").value;
-
-    const amount = Number(amountInput.value);
-
-    if(!amount || amount <= 0) return;
-
-    const data = {
-        date: today(),
-        type,
-        amount,
-        memo: memoInput.value.trim(),
-        createdAt: Date.now()
-    };
+async function loadCash(){
 
     try{
 
-        const added = await addDoc(ref, data);
+        const snap = await getDoc(cashRef);
 
-        records.unshift({ id: added.id, ...data });
+        if(snap.exists()){
 
-        records.sort((a,b)=>
-            (b.date||"").localeCompare(a.date||"")
-            || (b.createdAt||0) - (a.createdAt||0)
-        );
+            const d = snap.data();
+
+            counts = {
+                50000: clean(d.b50000),
+                10000: clean(d.b10000),
+                5000: clean(d.b5000),
+                1000: clean(d.b1000)
+            };
+
+        }
 
         render();
-
-        amountInput.value = "";
-        memoInput.value = "";
-        amountInput.focus();
 
     }
 
@@ -297,33 +171,12 @@ form.addEventListener("submit", async(e)=>{
 
         console.error(error);
 
-        alert("저장 실패: " + (error.code || error.message));
+        billMsg.textContent =
+        "불러오지 못했어요 (" + (error.code || error.message) + ")";
 
     }
 
-});
+}
 
 
-adminReady.then(()=>{
-
-    loadRecords();
-
-    // 화면을 켜 둔 채 자정이 지났다면, 다시 볼 때 새로 정리해요
-    let lastDay = today();
-
-    document.addEventListener("visibilitychange",()=>{
-
-        if(
-            document.visibilityState === "visible"
-            && today() !== lastDay
-        ){
-
-            lastDay = today();
-
-            loadRecords();
-
-        }
-
-    });
-
-});
+adminReady.then(loadCash);

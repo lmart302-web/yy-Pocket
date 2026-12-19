@@ -553,3 +553,98 @@ body{
     min-height:100vh;
     min-height:100dvh;
 }
+
+
+
+/* ===========================
+   지갑 : 지폐 장수
+=========================== */
+
+.bills{
+    background:#FFFFFF;
+    border-radius:18px;
+    padding:8px 18px;
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+}
+
+.bill-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:16px 0;
+    border-bottom:1px solid #DCE8F3;
+}
+
+.bill-row:last-of-type{
+    border-bottom:none;
+}
+
+.bill-name{
+    width:56px;
+    font-size:17px;
+    font-weight:bold;
+    color:#2F5F8F;
+}
+
+.bill-ctrl{
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+
+.step{
+    width:40px;
+    height:40px;
+    border:none;
+    border-radius:10px;
+    background:#E1EDF8;
+    color:#2F5F8F;
+    font-size:22px;
+    font-weight:bold;
+    cursor:pointer;
+    font-family:inherit;
+    transition:.2s;
+}
+
+.step:hover{
+    background:#CFE2F3;
+}
+
+.step:focus-visible{
+    outline:3px solid rgba(63,114,175,.5);
+    outline-offset:2px;
+}
+
+.bill-count{
+    width:56px;
+    height:40px;
+    text-align:center;
+    font-size:17px;
+    font-weight:bold;
+    border:1px solid #C5D8EA;
+    border-radius:10px;
+    outline:none;
+    background:#FBFDFF;
+    font-family:inherit;
+    color:#3A4A5C;
+}
+
+.bill-count:focus{
+    border-color:#3F72AF;
+    box-shadow:0 0 0 3px rgba(63,114,175,.18);
+}
+
+.bill-sum{
+    flex:1;
+    text-align:right;
+    font-size:15px;
+    color:#7A8CA0;
+}
+
+.bill-msg{
+    min-height:18px;
+    padding-bottom:8px;
+    text-align:center;
+    font-size:13px;
+    color:#C0392B;
+}
